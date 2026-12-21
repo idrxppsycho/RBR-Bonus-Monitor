@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RBR Bonus Monitor</title>
+<style>
+:root{color-scheme:dark;--bg:#10131b;--panel:#1a2030;--muted:#9aa6bd;--line:#2b354b;--accent:#7dd3fc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f7ff;font:16px/1.5 system-ui,sans-serif}
+main{max-width:960px;margin:38px auto;padding:0 18px 50px}h1{font-size:clamp(28px,5vw,40px);margin:0 0 5px}
+p,.muted{color:var(--muted)}.notice{margin:20px 0;padding:15px;border:1px solid #765c2e;background:#302719;border-radius:12px;color:#ffe4ae}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px;min-height:112px}
+.label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.value{font-size:21px;font-weight:700;margin-top:9px;overflow-wrap:anywhere}
+section{margin-top:25px}h2{font-size:19px}.log{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.event{padding:12px 14px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:175px 75px 1fr;gap:12px}
+.event:last-child{border:0}.time,.kind{font-size:13px;color:var(--muted)}.kind{text-transform:uppercase}
+@media(max-width:600px){.event{grid-template-columns:1fr;gap:2px}}
+</style></head>
+<body><main>
+<h1>Rocket Bot Royale Bonus Monitor</h1>
+<p>Free scheduled cloud monitor · checks every five minutes</p>
+<div class="notice"><strong>Bonus claiming is not connected.</strong> The cloud schedule can run while your devices are off, but no developer-authorized RBR bonus-claim interface has been verified. This monitor does not log in or claim rewards. Do not add your password or session cookie.</div>
+<div class="grid">
+<div class="card"><div class="label">Collector status</div><div class="value" id="status">Loading…</div></div>
+<div class="card"><div class="label">Cloud schedule</div><div class="value" id="worker">Loading…</div></div>
+<div class="card"><div class="label">Last check</div><div class="value" id="check">—</div></div>
+<div class="card"><div class="label">Last successful collection</div><div class="value" id="success">None recorded</div></div>
+<div class="card"><div class="label">Next expected bonus</div><div class="value" id="next">Unknown</div></div>
+<div class="card"><div class="label">Total successful collections</div><div class="value" id="total">0</div></div>
+</div>
+<section><h2>Activity and error log</h2><div class="log" id="events"><div class="event">Waiting for first scheduled run…</div></div></section>
+<p class="muted" id="updated"></p>
+</main>
+<script>
+const fmt=x=>x?new Date(x).toLocaleString():"None recorded";
+async function load(){
+ try{
+  const r=await fetch("./status.json?ts="+Date.now(),{cache:"no-store"});
+  if(!r.ok)throw Error("status not published yet");
+  const d=await r.json();
+  document.getElementById("status").textContent=d.status||"Unknown";
+  document.getElementById("worker").textContent=d.worker||"Not started";
+  document.getElementById("check").textContent=fmt(d.last_check);
+  document.getElementById("success").textContent=fmt(d.last_success);
+  document.getElementById("next").textContent=fmt(d.next_expected_bonus);
+  document.getElementById("total").textContent=d.total_successful_claims||0;
+  const box=document.getElementById("events");box.replaceChildren();
+  (d.events||[]).forEach(e=>{
+   const row=document.createElement("div");row.className="event";
+   for(const [cls,txt] of [["time",fmt(e.time)],["kind",e.type],["message",e.message]]){
+    const el=document.createElement("div");el.className=cls;el.textContent=txt;row.append(el);
+   }box.append(row);
+  });
+  document.getElementById("updated").textContent="Dashboard refreshed: "+new Date().toLocaleString();
+ }catch(e){document.getElementById("status").textContent="Waiting for first workflow run";document.getElementById("updated").textContent=e.message;}
+}
+load();setInterval(load,30000);
+</script></body></html>

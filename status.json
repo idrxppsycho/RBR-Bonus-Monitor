@@ -1,0 +1,12 @@
+{
+  "status": "Waiting for first scheduled run",
+  "worker": "GitHub Actions (scheduled every 5 minutes)",
+  "check_interval_minutes": 5,
+  "bonus_interval_minutes": 30,
+  "last_check": null,
+  "last_success": null,
+  "next_expected_bonus": null,
+  "total_successful_claims": 0,
+  "events": [],
+  "note": "No authorized RBR claiming connector is configured."
+}
