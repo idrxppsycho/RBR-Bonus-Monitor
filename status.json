@@ -1,12 +1,18 @@
 {
-  "status": "Waiting for first scheduled run",
-  "worker": "GitHub Actions (scheduled every 5 minutes)",
+  "status": "Not connected \u2014 claiming integration unavailable",
+  "worker": "Scheduled GitHub Actions workflow",
   "check_interval_minutes": 5,
   "bonus_interval_minutes": 30,
-  "last_check": null,
+  "last_check": "2026-12-21T19:36:32.967907+00:00",
   "last_success": null,
   "next_expected_bonus": null,
   "total_successful_claims": 0,
-  "events": [],
-  "note": "No authorized RBR claiming connector is configured."
+  "events": [
+    {
+      "time": "2026-12-21T19:36:32.967907+00:00",
+      "type": "warning",
+      "message": "Scheduled check ran. No developer-authorized Rocket Bot Royale bonus-claim connector is configured, so no game account was accessed and no bonus was claimed."
+    }
+  ],
+  "note": "This workflow proves the scheduled cloud check is running. It does not sign in to Rocket Bot Royale or collect bonuses. Only add a connector explicitly authorized by the game developer."
 }
